@@ -5,12 +5,15 @@
 #   ./post_slack.sh "message text"
 #   echo "message text" | ./post_slack.sh
 #
-# Requires SLACK_WEBHOOK_URL in /Users/dyap/private/secrets/slack.env
-# (see slack.env.example in that folder for how to create the webhook).
+# Requires SLACK_WEBHOOK_URL in secrets/slack.env, next to wherever this
+# repo is cloned (see secrets/slack.env.example for how to create the
+# webhook). Set SLACK_SECRETS_PATH to point somewhere else instead.
 
 set -euo pipefail
 
-SLACK_SECRETS_PATH="/Users/dyap/private/secrets/slack.env"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(dirname "$SCRIPT_DIR")"
+SLACK_SECRETS_PATH="${SLACK_SECRETS_PATH:-$REPO_ROOT/secrets/slack.env}"
 
 if [ -f "$SLACK_SECRETS_PATH" ]; then
     # shellcheck disable=SC1090

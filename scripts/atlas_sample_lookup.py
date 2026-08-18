@@ -22,23 +22,15 @@ it needs real network access to your lab's Atlas API and real credentials.
 Requires:
     pip install requests python-dotenv
 
-Credentials come from /Users/dyap/private/secrets/atlas.env, which
-should define:
+Credentials come from secrets/atlas.env, next to wherever this repo is
+cloned, which should define:
     ATLAS_API_BASE=https://<your-real-atlas-host>/api
     ATLAS_USERNAME=<your real username>
     ATLAS_PASSWORD=<your real password>
 
-Run it either by sourcing the env file first in your shell:
-    source /Users/dyap/private/secrets/atlas.env
-    python scripts/atlas_sample_lookup.py
-
-...or just run the script directly -- it also loads that file itself
-(see load_dotenv call below), so sourcing manually is optional, not required.
-
-NOTE: this script hardcodes your local secrets-file path below. That's a
-path on your machine, not a credential itself, but if this script is ever
-committed to a shared/public repo it will reveal your local username (dyap)
-and directory layout. Worth knowing even though it's low sensitivity.
+Copy secrets/atlas.env.example to secrets/atlas.env and fill in real values
+first. Set ATLAS_SECRETS_PATH to point somewhere else if you'd rather keep
+your real secrets outside this repo entirely.
 """
 
 import os
@@ -49,13 +41,15 @@ from pathlib import Path
 import requests
 from dotenv import load_dotenv
 
-ATLAS_SECRETS_PATH = "/Users/dyap/private/secrets/atlas.env"
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_ATLAS_SECRETS_PATH = REPO_ROOT / "secrets" / "atlas.env"
+ATLAS_SECRETS_PATH = Path(os.environ.get("ATLAS_SECRETS_PATH", str(DEFAULT_ATLAS_SECRETS_PATH))).expanduser()
 
 # Load local .env in cwd if present (e.g. non-secret config), then load the
 # real secrets file explicitly so the script works whether or not you sourced
 # it manually beforehand.
 load_dotenv()
-if Path(ATLAS_SECRETS_PATH).expanduser().exists():
+if ATLAS_SECRETS_PATH.exists():
     load_dotenv(ATLAS_SECRETS_PATH)
 else:
     print(f"WARNING: secrets file not found at {ATLAS_SECRETS_PATH} -- "

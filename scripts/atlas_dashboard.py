@@ -16,8 +16,10 @@ displays pool/tube-level IDs (e.g. "SEQ1320_AT35655"), not patient IDs.
 Requires:
     pip install requests python-dotenv
 
-Credentials come from /Users/dyap/private/secrets/atlas.env (see
-atlas_sample_lookup.py for details).
+Credentials come from secrets/atlas.env, next to wherever this repo is
+cloned (see atlas_sample_lookup.py for details) -- copy
+secrets/atlas.env.example to secrets/atlas.env and fill in real values, or
+set ATLAS_SECRETS_PATH to point somewhere else entirely.
 """
 
 import json
@@ -30,14 +32,18 @@ from pathlib import Path
 import requests
 from dotenv import load_dotenv
 
-ATLAS_SECRETS_PATH = "/Users/dyap/private/secrets/atlas.env"
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_ATLAS_SECRETS_PATH = REPO_ROOT / "secrets" / "atlas.env"
+ATLAS_SECRETS_PATH = Path(os.environ.get("ATLAS_SECRETS_PATH", str(DEFAULT_ATLAS_SECRETS_PATH))).expanduser()
 
 load_dotenv()
-if Path(ATLAS_SECRETS_PATH).expanduser().exists():
+if ATLAS_SECRETS_PATH.exists():
     load_dotenv(ATLAS_SECRETS_PATH)
 else:
-    print(f"WARNING: secrets file not found at {ATLAS_SECRETS_PATH} -- "
-          f"relying on whatever is already in the environment.", file=sys.stderr)
+    print(f"WARNING: secrets file not found at {ATLAS_SECRETS_PATH} -- copy "
+          f"secrets/atlas.env.example to secrets/atlas.env and fill in real "
+          f"values, or set ATLAS_SECRETS_PATH. Relying on whatever is "
+          f"already in the environment for now.", file=sys.stderr)
 
 BASE_URL = os.environ["ATLAS_API_BASE"]
 API_VERSION = os.environ.get("ATLAS_API_VERSION", "2")
