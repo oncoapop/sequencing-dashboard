@@ -1,0 +1,15 @@
+# Real secrets -- only .example templates (var names, no values) are ever committed.
+secrets/*.env
+!secrets/*.env.example
+
+# Generated dashboard output -- contains patient-linked sample/tube identifiers,
+# regenerated locally by scripts/atlas_dashboard.py, never meant to be versioned.
+scripts/dashboard.html
+scripts/.dashboard_snapshot.json
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
